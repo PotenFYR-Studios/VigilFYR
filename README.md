@@ -6,7 +6,7 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/PotenFYR-Studios/VigilFYR/ci.yml?style=for-the-badge&logo=githubactions&logoColor=white&label=CI&labelColor=1c1e26&color=2ea043)](https://github.com/PotenFYR-Studios/VigilFYR/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/PotenFYR-Studios/VigilFYR?style=for-the-badge&logo=github&logoColor=white&label=Release&labelColor=1c1e26&color=eac54f)](https://github.com/PotenFYR-Studios/VigilFYR/releases)
-[![Docs](https://img.shields.io/badge/Docs-docs.potenfyr.in/vigilfyr-8b5cf6?style=for-the-badge&logo=readme&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/vigilfyr)
+[![Docs](https://img.shields.io/badge/Docs-docs.potenfyr.in-8b5cf6?style=for-the-badge&logo=readme&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/vigilfyr)
 [![License](https://img.shields.io/badge/License-Apache--2.0%20%2B%20Commons%20Clause-2ea043?style=for-the-badge&logo=apache&logoColor=white&labelColor=1c1e26)](https://github.com/PotenFYR-Studios/VigilFYR/blob/master/LICENSE)
 [![Platforms](https://img.shields.io/badge/Platforms-linux%20%7C%20macOS%20%7C%20Windows-0ea5e9?style=for-the-badge&logo=linux&logoColor=white&labelColor=1c1e26)](#-platform-support)
 [![View](https://komarev.com/ghpvc/?username=PotenFYR-Studios-VigilFYR&color=ec4899&style=for-the-badge&label=VIEW&labelColor=1c1e26)](https://github.com/PotenFYR-Studios/VigilFYR)
@@ -334,9 +334,9 @@ push to `master`.
 ## ⭐ Star History
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=potenfyr-studios/vigilfyr&type=Date&theme=dark" />
-  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=potenfyr-studios/vigilfyr&type=Date" />
-  <img alt="Star history chart for VigilFYR" src="https://api.star-history.com/svg?repos=potenfyr-studios/vigilfyr&type=Date" width="80%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=PotenFYR-Studios/VigilFYR&type=Date&theme=dark" />
+  <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=PotenFYR-Studios/VigilFYR&type=Date" />
+  <img alt="Star history chart for VigilFYR" src="https://api.star-history.com/svg?repos=PotenFYR-Studios/VigilFYR&type=Date" width="80%" />
 </picture>
 
 Live VigilFYR star chart, served by [star-history.com](https://star-history.com).
@@ -360,9 +360,9 @@ Contributions make the open-source community such an amazing place to learn, ins
 </a>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/output/github-snake-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/output/github-snake.svg" />
-  <img alt="Contribution snake animation" src="https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/output/github-snake.svg" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake.svg" />
+  <img alt="Contribution snake animation" src="https://raw.githubusercontent.com/PotenFYR-Studios/.github/output/github-snake.svg" width="100%" />
 </picture>
 
 ---
@@ -377,19 +377,18 @@ Vigil is fully local: no telemetry, no cloud calls - the only outbound requests 
 
 ## 📜 License
 
-Vigil is licensed under **Apache-2.0 with Commons Clause**.
+**Vigil (VigilFYR)** is licensed under the **Apache License 2.0** with the **Commons Clause** condition, kept as two files:
 
-- Free to use, study, modify, self-host and redistribute
-- Commercial use is welcome: embedding Vigil as a feature inside a
-  larger product or service is explicitly allowed
-- What is NOT allowed: selling Vigil itself - offering the software,
-  or a service whose value derives entirely or substantially from it,
-  as a paid product (this includes managed-hosting-of-Vigil alone)
+| File | What it holds |
+|:---|:---|
+| [`LICENSE`](LICENSE) | The Apache License 2.0, full and unmodified text |
+| [`COMMONS-CLAUSE`](COMMONS-CLAUSE) | The Commons Clause v1.0 condition that applies on top of it |
 
-This matches the whole PotenFYR-Studios org: the tool stays open and
-auditable, and nobody gets to resell it as-is. The [LICENSE](LICENSE) file
-(https://github.com/PotenFYR-Studios/VigilFYR/blob/master/LICENSE) is the
-authoritative legal text; this section is a plain-English summary.
+- ✅ **Free** to use, study, fork, modify, self-host and redistribute, including commercially and inside larger products or services you build around it.
+- ❌ **Not allowed:** selling Vigil (VigilFYR) itself, or a product or service whose value derives entirely or substantially from it (paid hosting of Vigil (VigilFYR) alone included).
+- ❌ Using PotenFYR names, logos or trademarks to imply endorsement (Apache-2.0 §6).
+
+The two files are the authoritative legal text; this section is a plain-English summary.
 
 ### Restrictions at a glance
 
@@ -421,7 +420,9 @@ are fine. Questions or a commercial exception: [contact the org](https://potenfy
 [![GitHub](https://img.shields.io/badge/GitHub-PotenFYR--Studios-181717?style=for-the-badge&logo=github&logoColor=white&labelColor=1c1e26)](https://github.com/PotenFYR-Studios)
 [![Website](https://img.shields.io/badge/Website-potenfyr.in-8b5cf6?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=1c1e26)](https://potenfyr.in/)
 [![Community](https://img.shields.io/badge/Community-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=1c1e26)](https://discord.com/invite/zUaN2FPBec)
-[![Docs](https://img.shields.io/badge/Docs-docs.potenfyr.in/vigilfyr-0ea5e9?style=for-the-badge&logo=readme&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/vigilfyr)
+[![Docs](https://img.shields.io/badge/Docs-docs.potenfyr.in-0ea5e9?style=for-the-badge&logo=readme&logoColor=white&labelColor=1c1e26)](https://docs.potenfyr.in/repo/vigilfyr)
+
+</div>
 
 <!-- markdownlint-disable -->
 <div align="center">
@@ -431,4 +432,3 @@ are fine. Questions or a commercial exception: [contact the org](https://potenfy
 </div>
 <!-- markdownlint-enable -->
 
-</div>

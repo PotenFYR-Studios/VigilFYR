@@ -83,8 +83,8 @@
       cross-claim or counterclaim in a lawsuit) alleging that the Work
       or a Contribution incorporated within the Work constitutes direct
       or contributory patent infringement, then any patent licenses
-      granted to You under this License shall terminate as of the date
-      such litigation is filed.
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
 
    4. Redistribution. You may reproduce and distribute copies of the
       Work or Derivative Works thereof in any medium, with or without
@@ -152,7 +152,7 @@
 
    8. Limitation of Liability. In no event and under no legal theory,
       whether in tort (including negligence), contract, or otherwise,
-      unless required by applicable law (such as deliberate or grossly
+      unless required by applicable law (such as deliberate and grossly
       negligent acts) or agreed to in writing, shall any Contributor be
       liable to You for damages, including any direct, indirect, special,
       incidental, or consequential damages of any character arising as a
@@ -199,38 +199,3 @@
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-
-
- ADDITIONAL NOTICE - Commons Clause License Condition v1.0
-
- The Software is provided to you by the Licensor under the License, as
- defined below, subject to the following condition.
-
- Without limiting other conditions in the License, the grant of rights
- under the License will not include, and the License does not grant to
- you, the right to Sell the Software.
-
- For purposes of the foregoing, "Sell" means practicing any or all of
- the rights granted to you under the License to provide to third parties,
- for a fee or other consideration (including without limitation fees for
- hosting or consulting/support services related to the Software), a
- product or service whose value derives, entirely or substantially, from
- the functionality of the Software. Any license notice or attribution
- required by the License must also include this Commons Clause License
- Condition notice.
-
- Software: Vigil (VigilFYR)
-
- License: Apache License, Version 2.0
-
- Licensor: PotenFYR Studios
-
- Human-Readable Summary (not part of the license):
-
-   You are free to fork, modify, and use this software for free, for any
-   purpose - including commercial use, and building products or services
-   around it. You may NOT, however, sell the software itself (or a
-   product or service whose value derives entirely or substantially from
-   the functionality of this software) as a paid product.
-
-   Licensor: PotenFYR Studios (https://github.com/PotenFYR-Studios)

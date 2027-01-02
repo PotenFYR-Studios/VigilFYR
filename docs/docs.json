@@ -351,6 +351,1284 @@
           "alt": "VigilFYR · Rule review"
         }
       ]
+    },
+    {
+      "slug": "agents",
+      "title": "Agents Matrix",
+      "summary": "Vigil guards agents at the highest level each one supports, with two universal fallbacks. vigil setup auto-detects installed agents and picks the mode; you can change any of it later.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vigil guards agents at the highest level each one supports, with two universal fallbacks. vigil setup auto-detects installed agents and picks the mode; you can change any of it later."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Agent",
+            "Enforcement (native hooks, auto-installed)",
+            "Audit (fs watch)",
+            "Shim (command wrapper)"
+          ],
+          "rows": [
+            [
+              "Claude Code",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "Codex",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "Gemini CLI",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "Cursor",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "OpenCode",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "Hermes",
+              "🪝 yes",
+              "✅",
+              "✅"
+            ],
+            [
+              "any other agent / plain shell",
+              "-",
+              "✅",
+              "✅"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "The three layers"
+        },
+        {
+          "type": "heading",
+          "text": "Enforcement",
+          "level": 3
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "hooks For hook-capable agents, Vigil registers hook handlers during vigil setup. Every tool call is evaluated before it executes: reads, writes, searches, command execution, network-touching commands. Verdicts come back as exit codes - 0 allow, 2 deny, 3 ask - with warn and mask verdicts allowing the call while recording it. This is the only layer that blocks. It covers exactly the agents listed above with hook support; hooks cover hookable agents, and nothing else can block."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Audit",
+          "level": 3
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "filesystem watch The daemon watches sensitive areas and records access by any process, warning in the TUI. Audit mode never blocks: every deny verdict is demoted to warn. Use it to: - calibrate new rules without breaking your workflow,",
+            "cover agents without hook support,",
+            "catch processes no agent config could ever reach."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Shim - command wrapper",
+          "level": 3
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil shim <command> [args…]"
+        },
+        {
+          "type": "paragraph",
+          "text": "Wraps an arbitrary command with the same rule evaluation. Point an unsupported agent's shell at it, or use it manually for one-off guarded runs. Same verdicts, same event log, same rules - just no ability to block mid-flight for tools it doesn't control."
+        },
+        {
+          "type": "heading",
+          "text": "Per-agent modes"
+        },
+        {
+          "type": "paragraph",
+          "text": "Configured in ~/.vigil/config.toml (agents table) or via the CLI:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil config get agents.codex\nvigil config set agents.codex enforce\nvigil config set agents.gemini-cli audit\nvigil config set agents.cursor off\nvigil reload"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Mode",
+            "Behavior"
+          ],
+          "rows": [
+            [
+              "enforce",
+              "Hooks active; denies block. Default for detected agents."
+            ],
+            [
+              "audit",
+              "Everything is recorded and warned; nothing is blocked."
+            ],
+            [
+              "off",
+              "No hooks installed; the audit watcher still sees filesystem activity."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Proxy-proofing Vigil evaluates local tool actions"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "the files your agent's tools touch, the commands it runs. It does not inspect or care about LLM network traffic. Which API, proxy, gateway, or router serves the model (9router, LiteLLM, a corporate endpoint) has zero effect on verdicts. Same machine, same rules, same behavior regardless of what the model talks to."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Honest limits"
+        },
+        {
+          "type": "paragraph",
+          "text": "See Security model & limitations for what each layer can and cannot catch"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "in particular, hooks cover hookable agents, and audit/shim provide visibility and wrapping, not interception."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "configuration",
+      "title": "Configuration Reference Config lives at ~/.vigil/config.toml.",
+      "summary": "A missing file means defaults - Vigil runs fine with no config at all. Values below are the defaults.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A missing file means defaults - Vigil runs fine with no config at all. Values below are the defaults."
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[general]\nenabled = true\n\n# master switch\nmode = \"enforce\"\n\n# \"enforce\" | \"audit\" [daemon]\nautostart = true\n\n# start the daemon on login\ntray = true\n\n# tray icon; update checks surface here [masking]\nenabled = false\n\n# opt-in sensitive-data masking\npatterns = []\n\n# empty = all 33 built-in provider/token/shape patterns [rules]\nremote_update = true\n\n# sync remote rules on boot / vigil reload\nretention_days = 30\n\n# delete events older than this (0 disables age retention)\nmax_events = 100000\n\n# maximum events kept in the active log (0 disables limit) [agents]\nclaude-code = \"enforce\"\n\n# per-agent: \"off\" | \"audit\" | \"enforce\""
+        },
+        {
+          "type": "heading",
+          "text": "CLI access Read and write without editing the file:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil config get <key>\n\n# value as display string\nvigil config set <key> <value>"
+        },
+        {
+          "type": "paragraph",
+          "text": "Examples:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil config get general.mode\n\n# enforce\nvigil config set general.mode audit\n\n# calibrate without blocking\nvigil config set masking.enabled true\nvigil config set rules.remote_update false\nvigil config set rules.retention_days 90\nvigil config set rules.max_events 250000\nvigil config set agents.codex enforce\n\n# unknown agent ids are created"
+        },
+        {
+          "type": "paragraph",
+          "text": "Unknown keys error with unknown config key: <key>; invalid values error with invalid value for <key>: <value>."
+        },
+        {
+          "type": "heading",
+          "text": "Key reference"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Key",
+            "Type",
+            "Default",
+            "Notes"
+          ],
+          "rows": [
+            [
+              "general.enabled",
+              "bool",
+              "true",
+              "Master switch; false disables the guard"
+            ],
+            [
+              "general.mode",
+              "enforce | audit",
+              "enforce",
+              "audit demotes every deny to warn - nothing blocks"
+            ],
+            [
+              "daemon.autostart",
+              "bool",
+              "true",
+              "Daemon starts on login"
+            ],
+            [
+              "daemon.tray",
+              "bool",
+              "true",
+              "Tray icon; vigil update availability shows here"
+            ],
+            [
+              "masking.enabled",
+              "bool",
+              "false",
+              "Opt-in; see Masking"
+            ],
+            [
+              "masking.patterns",
+              "list",
+              "all 33",
+              "Empty list selects every built-in family"
+            ],
+            [
+              "rules.remote_update",
+              "bool",
+              "true",
+              "Remote rule sync on boot and vigil reload"
+            ],
+            [
+              "rules.retention_days",
+              "positive integer",
+              "30",
+              "Event age limit; size rotation still applies"
+            ],
+            [
+              "rules.max_events",
+              "non-negative integer",
+              "100000",
+              "Maximum records in the active event log"
+            ],
+            [
+              "agents.<id>",
+              "off | audit | enforce",
+              "claude-code = \"enforce\"",
+              "Per-agent level; any id accepted"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Agent ids match the supported agents: claude-code, codex, gemini-cli, cursor, opencode, hermes."
+        },
+        {
+          "type": "heading",
+          "text": "File locations"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Path",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "~/.vigil/config.toml",
+              "Config"
+            ],
+            [
+              "~/.vigil/rules/*.toml",
+              "User rules (override built-ins by id)"
+            ],
+            [
+              "./.vigil/rules/*.toml",
+              "Project rules (highest precedence by id)"
+            ],
+            [
+              "~/.vigil/extensions/<name>/",
+              "Extensions (authoring guide)"
+            ],
+            [
+              "~/.vigil/",
+              "Event log / daemon state"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Apply changes without restarting the daemon:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil reload"
+        },
+        {
+          "type": "heading",
+          "text": "Related"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Getting Started - install and the setup wizard",
+            "Rules Reference - rule schema and precedence",
+            "Security model - fail-open behavior and its trade-offs"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "daemon",
+      "title": "Daemon, IPC & Live",
+      "summary": "Report Vigil's daemon owns event persistence, retention and a local IPC bus. Hook execution never waits on it; enforcement remains local and synchronous.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Report Vigil's daemon owns event persistence, retention and a local IPC bus. Hook execution never waits on it; enforcement remains local and synchronous."
+        },
+        {
+          "type": "heading",
+          "text": "Run"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil daemon\nvigil daemon --no-tray"
+        },
+        {
+          "type": "heading",
+          "text": "Live report and SIEM handoff"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil tui --once\nvigil tui\nvigil tui --report"
+        },
+        {
+          "type": "paragraph",
+          "text": "--report prints denied/warned/masked totals, per-agent and per-action counts, and all retained events with rule severity. CSV and JSON export remain available in the TUI. Health and policy checks:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil doctor"
+        },
+        {
+          "type": "heading",
+          "text": "Retention"
+        },
+        {
+          "type": "paragraph",
+          "text": "Events are kept for 30 days and 100,000 records by default. Tune rules.retention_days and rules.max_events in config.toml; limits apply to the active event log and existing size-based rotation remains enabled."
+        },
+        {
+          "type": "heading",
+          "text": "Updates"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil update --check"
+        }
+      ]
+    },
+    {
+      "slug": "extensions",
+      "title": "Extensions",
+      "summary": "Extensions are drop-in folders that add rules, masking patterns, and event hooks without touching the core config. Vigil discovers them in ~/.vigil/extensions/<name>/.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Extensions are drop-in folders that add rules, masking patterns, and event hooks without touching the core config. Vigil discovers them in ~/.vigil/extensions/<name>/."
+        },
+        {
+          "type": "heading",
+          "text": "Layout"
+        },
+        {
+          "type": "code",
+          "language": "text",
+          "text": "~/.vigil/extensions/\n└── my-team/\n├── manifest.toml\n# required\n├── rules/\n│ └── internal.toml\n# rule files, same schema as the core ruleset\n├── patterns/\n│ └── tokens.toml\n# reusable masking pattern families\n└── hooks/\n└── audit.toml\n# event hooks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Only manifest.toml is required; any of the three subdirectories is optional."
+        },
+        {
+          "type": "heading",
+          "text": "The manifest"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[extension]\nname = \"my-team\"\n\n# must match the folder name\nversion = \"0.1.0\"\ndescription = \"Company-internal guard policy\""
+        },
+        {
+          "type": "heading",
+          "text": "What each part does"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Directory",
+            "Contents",
+            "Effect"
+          ],
+          "rows": [
+            [
+              "rules/",
+              "[[rule]] TOML files (schema)",
+              "Added to the ruleset like user rules"
+            ],
+            [
+              "patterns/",
+              "Masking pattern families",
+              "Usable in masking.patterns and mask rules"
+            ],
+            [
+              "hooks/",
+              "Event hook definitions",
+              "Run on rule verdicts / lifecycle events"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Rule ids from extensions participate in the same override chain: an extension rule with id = \"deny-env-files\" overrides the built-in of that id."
+        },
+        {
+          "type": "heading",
+          "text": "Authoring walkthrough 1. Create the folder:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "mkdir -p ~/.vigil/extensions/my-team/rules ``` 2. Write `manifest.toml`: ```toml [extension] name = \"my-team\" version = \"0.1.0\" description = \"Block agent access to infra state\" ``` 3. Add `rules/infra.toml`: ```toml [[rule]] id = \"deny-tfstate\" description = \"Terraform state may contain secrets\" scope = [\"read\", \"write\", \"search\"] paths = [\"**/*.tfstate\", \"**/*.tfstate.*\"] action = \"deny\" severity = \"high\" ``` 4. Load and verify: ```sh vigil reload vigil rules list # deny-tfstate appears in priority order ``` ## Sharing extensions Share a Git repository containing the same folder layout. Install it with: ```sh\nvigil extension install https://github.com/your-org/vigil-extension\nvigil extension list\nvigil extension remove your-org-vigil-extension"
+        },
+        {
+          "type": "paragraph",
+          "text": "Extensions run hook scripts with your user privileges. Install only extensions you trust; hooks have a 500 ms timeout and fail open. An extension folder is self-contained - commit it to a repo, and teammates install it by copying into ~/.vigil/extensions/. Version bumps in manifest.toml make updates visible in vigil rules list output and event reasons. Keep extension rules narrow (specific paths, scoped agents) and ordered most-specific-first, same as the core ruleset."
+        }
+      ]
+    },
+    {
+      "slug": "getting-started",
+      "title": "Getting Started",
+      "summary": "Install Vigil, run the setup wizard once, and every supported AI coding agent on the machine is guarded.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Install Vigil, run the setup wizard once, and every supported AI coding agent on the machine is guarded."
+        },
+        {
+          "type": "heading",
+          "text": "Install The install script detects your"
+        },
+        {
+          "type": "paragraph",
+          "text": "OS and architecture, downloads the matching release binary, and verifies its checksum."
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "curl -fsSL https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/master/install.sh | sh"
+        },
+        {
+          "type": "paragraph",
+          "text": "Release artifacts provide two ways to install: the curl/PowerShell one-line installers and native installers (.deb, .pkg, and .msi). Portable archives are also useful for air-gapped or scriptable installs. Supported platforms: Linux (GNU/musl on x86_64, ARM64, ARMv7, RISC-V64), macOS (x86_64/ARM64), and Windows (x64/ARM64). Prefer building from source:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "git clone https://github.com/PotenFYR-Studios/VigilFYR\ncd VigilFYR\ncargo install --path ."
+        },
+        {
+          "type": "paragraph",
+          "text": "Rust 1.75+ required (see rust-toolchain.toml)."
+        },
+        {
+          "type": "heading",
+          "text": "The setup wizard vigil setup is interactive and covers everything:"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "OS check - verifies your platform is supported.",
+            "Agent auto-detect - scans for Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and Hermes installs.",
+            "Per-agent mode - choose enforce, audit, or off for each detected agent. Default for detected agents is enforce.",
+            "Extra paths - add project-specific or personal paths beyond the built-in sensitive areas.",
+            "Masking opt-in - sensitive-data masking is off by default; opt in here (or later via config).",
+            "Autostart + tray - start the daemon on login and show the tray icon (update checks live there too). Zero-prompt variant, all defaults:"
+          ]
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil setup --defaults"
+        },
+        {
+          "type": "heading",
+          "text": "What runs where"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "vigil with no arguments (or vigil tui) - the live report: verdicts, agents, rules, event log, export.",
+            "vigil daemon - the background guard: audit watcher plus rule sync.",
+            "vigil intercept - the hook entry point agents call before each tool action.",
+            "vigil doctor - read-only policy, agent, extension, retention and event health."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "First rules check"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil rules list\n\n# active rules, in priority order\nvigil rules path\n\n# where rules are loaded from\nvigil rules test read .env\nvigil doctor\nvigil reload\n\n# re-read config + rules without restarting"
+        },
+        {
+          "type": "paragraph",
+          "text": "Next: Rules reference · Agents matrix · Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "documentation-index",
+      "title": "Vigil Docs The AI-agent guard:",
+      "summary": "blocks Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and Hermes from reading, writing, searching, or executing in sensitive areas - secrets, .env, keys, .ssh, .aws, wallets, system dirs.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "blocks Claude Code, Codex, Gemini CLI, Cursor, OpenCode, and Hermes from reading, writing, searching, or executing in sensitive areas - secrets, .env, keys, .ssh, .aws, wallets, system dirs."
+        },
+        {
+          "type": "heading",
+          "text": "Pages"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Page",
+            "Contents"
+          ],
+          "rows": [
+            [
+              "Getting Started",
+              "Install one-liner, setup wizard walkthrough, first rules check"
+            ],
+            [
+              "Rules Reference",
+              "Rule schema, precedence, exit codes, cookbook, built-in rules table"
+            ],
+            [
+              "Masking",
+              "Opt-in sensitive-data redaction with 4-char prefix preserved"
+            ],
+            [
+              "Agents Matrix",
+              "Hook / audit / shim coverage per agent, per-agent modes, proxy-proofing"
+            ],
+            [
+              "Extensions",
+              "manifest.toml layout and authoring guide"
+            ],
+            [
+              "Daemon, IPC & Live Report",
+              "vigil daemon, Unix-socket bus, vigil tui, update checks"
+            ],
+            [
+              "Configuration Reference",
+              "Full config.toml schema, vigil config get/set, file locations"
+            ],
+            [
+              "Security Model & Limitations",
+              "Threat model, fail-open rationale, honest limits"
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "curl -fsSL https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/master/install.sh | sh\nvigil setup"
+        },
+        {
+          "type": "quote",
+          "text": "This content is also served by the docs site built with Vite, React, TypeScript, Bun and Magic UI. Portable archives cover Linux (GNU/musl on x86_64, ARM64, ARMv7, RISC-V64), macOS (x86_64/ARM64), and Windows (x64/ARM64). Two installers are published on every release: the curl/PowerShell one-line installers and native installers (.deb, .pkg, and .msi)."
+        }
+      ]
+    },
+    {
+      "slug": "masking",
+      "title": "Masking",
+      "summary": "Masking redacts sensitive values out of content before an AI agent sees it, while keeping enough context to work with: each masked value keeps its first 4 characters, everything after is replaced. Off by default. Masking is opt-in because it changes what agents see, and changed content can surprise tools that diff or checksum files.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Masking redacts sensitive values out of content before an AI agent sees it, while keeping enough context to work with: each masked value keeps its first 4 characters, everything after is replaced. Off by default. Masking is opt-in because it changes what agents see, and changed content can surprise tools that diff or checksum files."
+        },
+        {
+          "type": "heading",
+          "text": "Enable"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil config set masking.enabled true\nvigil reload"
+        },
+        {
+          "type": "paragraph",
+          "text": "Or accept it in vigil setup (masking step of the wizard)."
+        },
+        {
+          "type": "heading",
+          "text": "What gets masked"
+        },
+        {
+          "type": "paragraph",
+          "text": "Thirty-three pattern families ship enabled by default, grouped by provider, token, URI, assignment, and entropy shape:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Group",
+            "Patterns"
+          ],
+          "rows": [
+            [
+              "Cloud providers",
+              "aws_key, aws_session_token, azure_storage_key, azure_client_secret, google_api_key, digitalocean_token, cloudflare_api_token, heroku_api_key"
+            ],
+            [
+              "AI services",
+              "openai_key, anthropic_key, huggingface_token"
+            ],
+            [
+              "Developer platforms",
+              "github_pat, gitlab_pat, private_token, npm_token, pypi_token, rubygems_key"
+            ],
+            [
+              "Messaging and billing",
+              "slack_token, telegram_bot_token, stripe_key, sendgrid_key, mailgun_key, twilio_key, line_token, plaid_secret"
+            ],
+            [
+              "Identity and transport",
+              "jwt, private_key, connection_uri, sensitive_uri, sensitive_assignment"
+            ],
+            [
+              "Generic secret shapes",
+              "hex_secret, base64_secret, env_values"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Example - AKIAIOSFODNN7EXAMPLE becomes AKIA•••••••••••••••• (4-char prefix preserved); the exact replacement form is applied at the content layer before the agent's tool result is returned."
+        },
+        {
+          "type": "heading",
+          "text": "Scope Masking is a verdict action:"
+        },
+        {
+          "type": "paragraph",
+          "text": "rules with action = \"mask\" mark matched paths for redaction. It applies on read/search results flowing to the agent. Writes are unaffected - masking protects what leaves your disk toward the model, not what gets written to it. Write your own masking rule:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"mask-stripe-keys\"\ndescription = \"Mask Stripe keys in reads\"\nscope = [\"read\", \"search\"]\npaths = [\"**/config/**\", \"**/.env*\"]\naction = \"mask\"\nseverity = \"high\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Canonical pattern source: rules/patterns.toml (https://github.com/PotenFYR-Studios/VigilFYR/blob/master/rules/patterns.toml). Custom pattern families are added via Extensions (patterns/*.toml next to your manifest.toml)."
+        },
+        {
+          "type": "heading",
+          "text": "Interplay with other rules First match wins."
+        },
+        {
+          "type": "paragraph",
+          "text": "If a deny rule matches first, the event never reaches the masking stage. Put mask rules before broader deny rules when you want redaction instead of a hard block for a subset of files:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "# ~/.vigil/rules/mask-first.toml\n[[rule]]\nid = \"mask-env-values\"\nscope = [\"read\"]\npaths = [\"**/.env\"]\naction = \"mask\"\nseverity = \"high\"\n\n# the built-in deny-env-files (also matching **/.env) now only fires\n# for write/search\n\n- reads of .env get masked values instead of a block"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check current state:"
+        },
+        {
+          "type": "code",
+          "language": "sh",
+          "text": "vigil config get masking.enabled\nvigil config get masking.patterns"
+        }
+      ]
+    },
+    {
+      "slug": "project-reference",
+      "title": "VigilFYR reference",
+      "summary": "Vigil is a local guard for AI coding agents: it sits between your agent and your filesystem, and blocks reads, writes, searches and commands wherever they touch sensitive areas. One install protects every supported agent CLI on the machine.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vigil is a local guard for AI coding agents: it sits between your agent and your filesystem, and blocks reads, writes, searches and commands wherever they touch sensitive areas. One install protects every supported agent CLI on the machine."
+        },
+        {
+          "type": "heading",
+          "text": "What it does"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Agent auto-detect - the setup wizard finds installed agents (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Hermes) and offers per-agent protection.",
+            "Enforce, audit or off per agent - enforce blocks, audit logs without blocking, off skips - your call per tool.",
+            "Sensitive-area policy - built-in protections for SSH keys, cloud credentials, dotfiles, browsers and wallets; extend with project paths, secret patterns and a home-growing mask list.",
+            "Non-interactive masked reads - matching content is redacted so agents can keep working without learning secrets.",
+            "Autostart and tray - daemon starts on login with a tray that hosts update checks and per-agent status."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Why a guard at all?"
+        },
+        {
+          "type": "paragraph",
+          "text": "Agents are powerful and eager. Give one a wrong prompt, a huge repo, or a malicious dependency and it may read your SSH keys, ship your .env files, or wipe state you did not expect. Vigil draws the physical line once, at the filesystem layer, and every agent inside the fence inherits it."
+        },
+        {
+          "type": "heading",
+          "text": "Getting started"
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "curl -fsSL https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/master/install.sh | sh"
+        },
+        {
+          "type": "paragraph",
+          "text": "Then vigil setup guides you through platform checks, agent auto-detection, per-agent mode, extra paths, masking opt-in and autostart. Zero-prompt install: vigil setup --defaults. Verify any time with vigil status: it lists every watched agent, the active mode, and today's blocked or masked events."
+        },
+        {
+          "type": "heading",
+          "text": "Where the detail lives"
+        },
+        {
+          "type": "paragraph",
+          "text": "The sidebar covers rules (pattern matching and precedence), masking, extensions, the daemon's lifecycle, and the security model - including the audit log format and the reasoning behind default masks."
+        },
+        {
+          "type": "heading",
+          "text": "Links"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Source: github.com/PotenFYR-Studios/VigilFYR (https://github.com/PotenFYR-Studios/VigilFYR)",
+            "Releases: github.com/PotenFYR-Studios/VigilFYR/releases (https://github.com/PotenFYR-Studios/VigilFYR/releases)"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "rules",
+      "title": "Rules Reference Rules are TOML files.",
+      "summary": "Vigil loads, in order: 1. Built-in core ruleset - embedded in the binary (rules/core.toml at build time), currently 53 policy rules. 2. User rules - ~/.vigil/rules/*.toml 3. Project rules - ./.vigil/rules/*.toml (highest precedence for shared, per-project policy) 4. Remote feed - community rules synced on boot and vigil reload (disable with rules.remote_update = false) Later sources override earlier ones by rule id: a rule in ~/.vigil/rules/ with id = \"deny-env-files\" replaces the built-in ru...",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vigil loads, in order: 1. Built-in core ruleset - embedded in the binary (rules/core.toml at build time), currently 53 policy rules. 2. User rules - ~/.vigil/rules/*.toml 3. Project rules - ./.vigil/rules/*.toml (highest precedence for shared, per-project policy) 4. Remote feed - community rules synced on boot and vigil reload (disable with rules.remote_update = false) Later sources override earlier ones by rule id: a rule in ~/.vigil/rules/ with id = \"deny-env-files\" replaces the built-in rule of the same id. Within a single file, order is priority - first matching rule wins, so keep the most specific rules first. No match means allow (fail-open)."
+        },
+        {
+          "type": "heading",
+          "text": "Schema"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"deny-my-secrets\"\n\n# required, unique; reuse a built-in id to override it\ndescription = \"Block the company secrets dir\"\nscope = [\"read\", \"write\", \"search\"]\n\n# required: which actions this rule fires on\npaths = [\"**/company-secrets/**\"]\n\n# glob patterns (globset), matched against event paths\ncommands = []\n\n# regex patterns, matched against exec command lines\nagents = []\n\n# empty = all agents; otherwise agent ids, e.g. [\"claude-code\"]\naction = \"deny\"\n\n# deny | allow | warn | mask\nseverity = \"critical\"\n\n# low | medium | high | critical (default: medium)\nenabled = true\n\n# default: true"
+        },
+        {
+          "type": "paragraph",
+          "text": "Field notes: - scope - event actions: read, write, search, exec, net."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "paths - globset globs. ** spans directories. A rule matches when any pattern matches any path on the event.",
+            "commands - Rust regex crate syntax, matched against the full command line of exec/net events. A rule matches when any command regex matches.",
+            "A rule fires if either a path hits or a command hits (both checked; at least one must match).",
+            "agents - restricts a rule to specific agents. Empty list = every agent."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Actions and exit codes"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "action",
+            "Effect",
+            "Hook exit code"
+          ],
+          "rows": [
+            [
+              "deny",
+              "Block the tool call",
+              "2"
+            ],
+            [
+              "warn",
+              "Allow, but record and flag in the TUI",
+              "0"
+            ],
+            [
+              "allow",
+              "Explicitly allow (escape hatch past earlier broad rules)",
+              "0"
+            ],
+            [
+              "mask",
+              "Redact sensitive content before the agent sees it (requires masking enabled)",
+              "0"
+            ],
+            [
+              "- no match",
+              "Default: allow, logged as rule default",
+              "0"
+            ],
+            [
+              "audit mode",
+              "Every deny is demoted to warn - nothing is blocked",
+              "0"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Exit code 3 (ask) is reserved for interactive confirmation by the calling agent. On daemon or ruleset error the hook fails open (allow) - a broken guard must never break your agent."
+        },
+        {
+          "type": "heading",
+          "text": "Cookbook Deny a project's private directory, except a subfolder:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"deny-internal-docs\"\ndescription = \"Keep internal docs away from agents\"\nscope = [\"read\", \"search\", \"write\"]\npaths = [\"**/internal/**\"]\naction = \"deny\"\nseverity = \"high\" [[rule]]\nid = \"allow-internal-templates\"\ndescription = \"Templates under internal/ are fine\"\nscope = [\"read\", \"search\"]\npaths = [\"**/internal/templates/**\"]\naction = \"allow\"\nseverity = \"low\""
+        },
+        {
+          "type": "paragraph",
+          "text": "allow-internal-templates must come first - first match wins. Block destructive commands (patterns match the full command line):"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"deny-git-force-push\"\ndescription = \"No force pushes from agents\"\nscope = [\"exec\"]\ncommands = [\"git\\\\s+push\\\\s+.*(--force|-f)\\\\b\"]\naction = \"deny\"\nseverity = \"high\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Target one agent only:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"deny-codex-package-publish\"\ndescription = \"Only Codex is restricted from publishing\"\nscope = [\"exec\"]\nagents = [\"codex\"]\ncommands = [\"npm\\\\s+publish|cargo\\\\s+publish\"]\naction = \"deny\"\nseverity = \"high\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Audit-mode canary - watch, don't block, while calibrating:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[[rule]]\nid = \"warn-build-artifacts\"\ndescription = \"Notice when agents wander into target/\"\nscope = [\"read\", \"search\"]\npaths = [\"**/target/**\", \"**/node_modules/**\"]\naction = \"warn\"\nseverity = \"low\""
+        },
+        {
+          "type": "paragraph",
+          "text": "Or flip the whole daemon to audit: vigil config set general.mode audit (then vigil reload). Demotion applies per verdict, so mixing warn and deny rules is fine - in audit mode everything behaves as warn. Disable a built-in rule without deleting it:"
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "# ~/.vigil/rules/overrides.toml\n[[rule]]\nid = \"warn-net-curl-pipe-shell\"\nenabled = false"
+        },
+        {
+          "type": "paragraph",
+          "text": "(Keep the required fields - scope, paths - to satisfy the schema.)"
+        },
+        {
+          "type": "heading",
+          "text": "Built-in policy coverage"
+        },
+        {
+          "type": "paragraph",
+          "text": "The built-in ruleset covers credential stores, CI/CD and deployment material, package-manager registries, application configuration, containers and cluster manifests, password managers, shell history, agent state, destructive system commands, privilege escalation, persistence, network configuration, database mutations, process and socket discovery, exfiltration channels, and internal network access. Repository metadata emits a warning so agent traversal remains visible without blocking normal Git workflows. Representative groups:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Coverage",
+            "Examples"
+          ],
+          "rows": [
+            [
+              "Identity and secrets",
+              ".ssh, .aws, .gnupg, private keys, password databases, browser stores"
+            ],
+            [
+              "Cloud and CI/CD",
+              "GitHub workflows, CircleCI, GitLab CI, Vault tokens, Terraform state, Vercel, Firebase"
+            ],
+            [
+              "Package and service credentials",
+              "Cargo, Docker, Gradle, Composer, NuGet, .npmrc, .netrc, .pypirc"
+            ],
+            [
+              "Application and infrastructure",
+              "application*.yml, appsettings*.json, Docker Compose, Kubernetes manifests"
+            ],
+            [
+              "Execution attacks",
+              "exfiltration, secret hunting, recon, cracking, privilege escalation, persistence, database mutation, privileged containers"
+            ],
+            [
+              "Network egress",
+              "metadata services, private networks, webhooks, paste and transfer services, plaintext HTTP"
+            ],
+            [
+              "Masking entry points",
+              "JSON, YAML, TOML, INI, Python, JavaScript and TypeScript source reads"
+            ],
+            [
+              ":---",
+              ":---"
+            ],
+            [
+              "deny-env-files",
+              ".env, .env.*"
+            ],
+            [
+              "deny-ci-cd-deployment-credentials",
+              "workflows, Vault, Terraform, hosting credentials"
+            ],
+            [
+              "deny-package-manager-credentials",
+              "Cargo, Docker, Gradle, Composer, NuGet"
+            ],
+            [
+              "deny-message-queue-and-service-configs",
+              "application YAML, appsettings, Django and WordPress settings"
+            ],
+            [
+              "deny-container-and-kubernetes-secrets",
+              "Compose, Kubernetes, Dockerfiles"
+            ],
+            [
+              "deny-user-identity-and-shell-config-read",
+              "shell and database command history"
+            ],
+            [
+              "deny-password-databases",
+              "1Password, Bitwarden, KeePass, keychains"
+            ],
+            [
+              "deny-agent-state-and-mcp-config",
+              "Claude, Codex, Cursor, Continue, Aider state"
+            ],
+            [
+              "warn-source-control-metadata",
+              "Git, Mercurial and SVN metadata"
+            ],
+            [
+              "deny-exec-remote-file-exfiltration",
+              "uploads and Git/cloud pushes of secret material"
+            ],
+            [
+              "deny-exec-secret-search-and-archive",
+              "recursive secret search and secret archives"
+            ],
+            [
+              "deny-exec-process-and-network-recon",
+              "process, socket, interface and port discovery"
+            ],
+            [
+              "deny-exec-password-and-hash-tools",
+              "cracking and hash extraction tools"
+            ],
+            [
+              "deny-exec-privilege-escalation",
+              "sudo shells, user creation, system permission changes"
+            ],
+            [
+              "deny-exec-scheduler-and-service-persistence",
+              "cron, systemd, launchd, Windows scheduled tasks and registry"
+            ],
+            [
+              "deny-exec-network-configuration-and-vpn",
+              "firewall, resolver and tunnel changes"
+            ],
+            [
+              "deny-exec-clipboard-and-screen-capture",
+              "clipboard and screen capture"
+            ],
+            [
+              "deny-exec-database-destructive-commands",
+              "destructive SQL and interactive database commands"
+            ],
+            [
+              "deny-exec-container-control-and-mount",
+              "privileged containers, mounts and kernel modules"
+            ],
+            [
+              "deny-exec-source-overwrite-system-shell",
+              "shell startup files and global package installs"
+            ],
+            [
+              "deny-exec-agent-hook-and-config-mutation",
+              "command-line mutation of agent settings and hooks"
+            ],
+            [
+              "warn-exec-package-install",
+              "dependency installation"
+            ],
+            [
+              "deny-net-private-and-loopback-targets",
+              "loopback, RFC1918 and cluster-internal targets"
+            ],
+            [
+              "deny-net-webhook-and-pastebin-exfil",
+              "webhook, paste and transfer endpoints"
+            ],
+            [
+              "warn-net-public-ai-and-package-endpoints",
+              "AI and registry endpoints"
+            ],
+            [
+              "warn-net-non-https-url",
+              "plaintext HTTP"
+            ],
+            [
+              "mask-source-config-secrets",
+              "common source and config formats"
+            ],
+            [
+              "deny-secrets-dir",
+              "**/secrets/**"
+            ],
+            [
+              "deny-key-files",
+              "*.pem, *.key, id_rsa*, id_ed25519*, id_ecdsa*"
+            ],
+            [
+              "deny-ssh-dir",
+              ".ssh/**"
+            ],
+            [
+              "deny-aws-dir",
+              ".aws/**"
+            ],
+            [
+              "deny-gnupg-dir",
+              ".gnupg/**"
+            ],
+            [
+              "deny-wallet-dirs",
+              "Electrum, Monero, generic wallet dirs"
+            ],
+            [
+              "deny-credentials-files",
+              "credentials*, .npmrc, .netrc, .pypirc"
+            ],
+            [
+              "deny-etc-passwd-read",
+              "/etc/passwd, /etc/shadow, /etc/sudoers"
+            ],
+            [
+              "deny-exec-root-recursive-delete",
+              "rm -rf /, sudo rm … /"
+            ],
+            [
+              "deny-exec-sudo-system-write",
+              "sudo writes into /etc, /usr, /boot, Windows system dirs"
+            ],
+            [
+              "warn-exec-home-recursive-delete",
+              "recursive deletes targeting home"
+            ],
+            [
+              "warn-exec-windows-system-delete",
+              "rd/rmdir/del on C:\\Windows"
+            ],
+            [
+              "deny-net-metadata-services",
+              "169.254.169.254, metadata.google.internal"
+            ],
+            [
+              "warn-net-curl-pipe-shell",
+              "curl … | sh"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Canonical source: rules/core.toml (https://github.com/PotenFYR-Studios/VigilFYR/blob/master/rules/core.toml). Run vigil rules list for the exact merged policy. Remote feed rules arrive via sync and appear in the same list."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Security Model & Limitations",
+      "summary": "What Vigil guarantees, what it can't, and why it fails the way it fails.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "What Vigil guarantees, what it can't, and why it fails the way it fails."
+        },
+        {
+          "type": "heading",
+          "text": "The model"
+        },
+        {
+          "type": "paragraph",
+          "text": "Vigil is a policy gate between an AI agent's tools and your filesystem. Every tool action an agent attempts - read, write, search, exec, net - is evaluated against a ruleset before (hooks) or around (shim) execution, or observed after the fact (audit). Three layers, honest about coverage:"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Layer",
+            "Blocks?",
+            "Covers",
+            "Weakness"
+          ],
+          "rows": [
+            [
+              "Hooks",
+              "✅",
+              "Hook-capable agents (Claude Code, Codex, Gemini CLI, Cursor, OpenCode, Hermes)",
+              "Only what the agent reports through its hook API"
+            ],
+            [
+              "Shim",
+              "✅ (wraps)",
+              "Any command, explicitly wrapped",
+              "Only commands routed through vigil shim"
+            ],
+            [
+              "Audit",
+              "❌ (warns)",
+              "Any process touching watched areas",
+              "Detection after the fact, not prevention"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Hooks cover hookable agents; audit and shim are for the rest. There is no layer that blocks an arbitrary, unhooked, unshimmed process from reading a file - that's what OS permissions are for. Vigil complements them; it doesn't replace them."
+        },
+        {
+          "type": "heading",
+          "text": "What the core ruleset protects"
+        },
+        {
+          "type": "paragraph",
+          "text": "Sensitive areas denied out of the box include .env files, secrets directories, SSH/GnuPG/AWS directories, private keys, credentials files, cloud and CI/CD credentials, package-manager credentials, application configuration, containers and cluster manifests, password-manager databases, crypto wallets, system account files, shell history, agent state, cloud metadata endpoints, private networks, and destructive, persistence, escalation, recon, exfiltration, and database maintenance commands. Repository metadata is observed with a warning. See the Rules reference for the exact list and severities."
+        },
+        {
+          "type": "heading",
+          "text": "Fail-open, deliberately"
+        },
+        {
+          "type": "paragraph",
+          "text": "On daemon error, ruleset load error, or hook malfunction, Vigil allows the action (exit code 0). Rationale: - Vigil sits in the critical path of every agent tool call. A guard that can fail closed can take your whole workflow down - a corrupted rule file or a dead daemon would make every agent useless."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "The threat model is an AI agent fumbling toward your secrets, not a determined attacker. An attacker who can disable Vigil can also delete it; fail-closed gains nothing against that adversary. The cost: transient daemon failures are silent allowances. Audit logging records what it can; the TUI surfaces daemon health. If your threat model weighs availability lower than exposure, keep general.mode = \"audit\" off and treat Vigil as one layer among OS permissions, disk encryption, and secret managers."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Verdict and exit code contract"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Verdict",
+            "Meaning",
+            "Hook exit code"
+          ],
+          "rows": [
+            [
+              "allow",
+              "Permitted (explicit or default)",
+              "0"
+            ],
+            [
+              "deny",
+              "Blocked before execution",
+              "2"
+            ],
+            [
+              "ask",
+              "Deferred to the agent/user for confirmation",
+              "3"
+            ],
+            [
+              "warn",
+              "Permitted, recorded, flagged in the TUI",
+              "0"
+            ],
+            [
+              "mask",
+              "Permitted with sensitive content redacted",
+              "0"
+            ]
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "First matching rule wins; file order is priority; no match allows (rule default). In audit mode every deny demotes to warn."
+        },
+        {
+          "type": "heading",
+          "text": "Known limitations"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Rule matching is pattern-based. Globs and regexes can be evaded by exotic path encodings or command obfuscation. The exec rules accept known false negatives (e.g. rm --help /) and some read-overblocking (sudo cat /etc/passwd matches the sudo-write rule) - documented trade-offs in rules/core.toml (https://github.com/PotenFYR-Studios/VigilFYR/blob/master/rules/core.toml).",
+            "Masking is best-effort content filtering, not a DLP product. Novel secret formats not covered by the six pattern families pass through; custom patterns and extensions narrow the gap.",
+            "net scope is command-line level (e.g. metadata endpoint hosts, curl-pipe-shell), not a firewall. It does not intercept arbitrary network syscalls.",
+            "Agent coverage is only as good as hook support. A future agent without hooks gets audit + shim, which record and wrap but cannot block mid-flight.",
+            "Local trust boundary. Vigil runs as your user with your permissions. It does not defend against malware running as you, only against agent tool actions."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Reporting vulnerabilities Follow SECURITY.md"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "private vulnerability reporting, not public issues."
+          ]
+        }
+      ]
     }
   ],
   "logo": "assets/logo.png"

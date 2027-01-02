@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/logo.png" width="88" height="88" alt="VigilFYR logo"></p>
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0ea5e9,50:8b5cf6,100:ec4899&height=220&section=header&text=VigilFYR&fontSize=52&fontColor=ffffff&fontAlignY=34&desc=The%20AI-agent%20guard.%20Every%20read.%20Every%20write.%20Every%20command.&descSize=18&descAlignY=55&animation=twinkling" width="100%" alt="VigilFYR banner"/>
@@ -20,6 +22,16 @@ curl -fsSL https://raw.githubusercontent.com/PotenFYR-Studios/VigilFYR/master/in
 </div>
 
 ---
+
+<!-- walkthrough -->
+## Visual walkthrough
+
+Illustrated CLI walkthrough of agent policy selection and local rule review.
+
+[![Setup choices followed by rule review](docs/assets/walkthrough.gif)](https://docs.potenfyr.in/repo/vigilfyr/)
+
+[1. Setup choices](docs/assets/preview.png) · [2. Rule review](docs/assets/detail.png) · [Open documentation](https://docs.potenfyr.in/repo/vigilfyr/)
+<!-- /walkthrough -->
 
 ## 🔎 Overview
 

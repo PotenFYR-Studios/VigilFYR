@@ -1,0 +1,357 @@
+{
+  "$schema": "https://docs.potenfyr.in/docs.schema.json",
+  "category": "Security & APIs",
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "VigilFYR",
+      "summary": "Local file access policies and activity reporting for coding agents.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Architecture"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Agent action",
+            "Local policy evaluation",
+            "Decision"
+          ]
+        },
+        {
+          "type": "source",
+          "path": "src/main.rs",
+          "text": "Explore the implementation"
+        },
+        {
+          "type": "heading",
+          "text": "Configuration"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Setting",
+            "Purpose"
+          ],
+          "rows": [
+            [
+              "general",
+              "Control whether Vigil is enabled."
+            ],
+            [
+              "agents",
+              "Set how individual agent integrations operate."
+            ]
+          ]
+        },
+        {
+          "type": "code",
+          "language": "toml",
+          "text": "[general]\nenabled = true"
+        },
+        {
+          "type": "source",
+          "path": "src/config.rs",
+          "text": "Configuration reference"
+        },
+        {
+          "type": "heading",
+          "text": "Verification"
+        },
+        {
+          "type": "details",
+          "title": "How do I check the result?",
+          "text": "Check the effective configuration before starting an agent. Confirm the intended agent is listed with its expected mode."
+        },
+        {
+          "type": "heading",
+          "text": "Workflows"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/ci.yml",
+          "text": "CI"
+        },
+        {
+          "type": "source",
+          "path": ".github/workflows/release.yml",
+          "text": "Release"
+        }
+      ]
+    },
+    {
+      "slug": "operator-guide",
+      "title": "Inspect the active guard configuration",
+      "summary": "Follow a first run, verify the result and diagnose a common failure in VigilFYR.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Before you start"
+        },
+        {
+          "type": "paragraph",
+          "text": "Choose the release archive for your operating system and architecture. Compare the downloaded artifact with its published checksum, then put the binary on your user PATH."
+        },
+        {
+          "type": "heading",
+          "text": "First run"
+        },
+        {
+          "type": "paragraph",
+          "text": "Inspect the active rules and masking setting using the commands below. Review the agents supported on this host before running vigil setup, which changes local integration settings."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "vigil rules path\nvigil rules list\nvigil config get masking.enabled\nvigil tui --once"
+        },
+        {
+          "type": "heading",
+          "text": "Check the result"
+        },
+        {
+          "type": "paragraph",
+          "text": "Open vigil tui to inspect events. Use a disposable workspace with sample text for validation. Compare the integration and mode shown in the report with the intended agent."
+        },
+        {
+          "type": "details",
+          "title": "The report contains no recent events",
+          "text": "Check the selected integration, daemon status and active configuration location. Confirm the application has been restarted since setup and that the reported mode is the one expected."
+        },
+        {
+          "type": "source",
+          "path": "src/config.rs",
+          "text": "Configuration reference"
+        }
+      ]
+    },
+    {
+      "slug": "system-design",
+      "title": "Architecture and settings",
+      "summary": "Trace VigilFYR through its implementation and identify the settings that change the result.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "How the parts fit together"
+        },
+        {
+          "type": "architecture",
+          "stages": [
+            "Agent integration",
+            "Event evaluation",
+            "Policy verdict",
+            "Activity report"
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "The engine evaluates a local event against the rule set and mode. The selected agent integration determines whether it can enforce a decision or only observe an event. Audit records and redaction are separate concerns. An event in a report alone does not establish that an operation was blocked."
+        },
+        {
+          "type": "heading",
+          "text": "Settings and behavior"
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Control",
+            "What to check"
+          ],
+          "rows": [
+            [
+              "general.enabled",
+              "Master state for the guard."
+            ],
+            [
+              "general.mode",
+              "Review the effective audit or enforcement setting."
+            ],
+            [
+              "agents",
+              "Check the individual agent's mode as well as the global setting."
+            ],
+            [
+              "masking.enabled",
+              "Check reporting redaction independently of enforcement."
+            ],
+            [
+              "rules.retention_days",
+              "Control how long event history is retained."
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Implementation map"
+        },
+        {
+          "type": "source",
+          "text": "Policy evaluation",
+          "path": "src/engine.rs"
+        },
+        {
+          "type": "source",
+          "text": "Rules and matching",
+          "path": "src/rules.rs"
+        },
+        {
+          "type": "source",
+          "text": "Agent integration commands",
+          "path": "src/cmd/agents.rs"
+        },
+        {
+          "type": "source",
+          "text": "Configuration command handling",
+          "path": "src/cmd/config.rs"
+        }
+      ]
+    },
+    {
+      "slug": "delivery-guide",
+      "title": "Tests and delivery",
+      "summary": "Run local checks and understand how changes to VigilFYR reach users.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Local checks"
+        },
+        {
+          "type": "paragraph",
+          "text": "Run from the repository root in a clean checkout with the project toolchain installed."
+        },
+        {
+          "type": "code",
+          "language": "bash",
+          "text": "cargo test"
+        },
+        {
+          "type": "paragraph",
+          "text": "Check the policy fixtures and masking pipeline with synthetic inputs. Review platform-specific integration tests before releasing the binaries."
+        },
+        {
+          "type": "source",
+          "text": "Inspect the check or its implementation",
+          "path": "tests/core_rules_test.rs"
+        },
+        {
+          "type": "heading",
+          "text": "Automation triggers"
+        },
+        {
+          "type": "paragraph",
+          "text": "Master pushes and version tags enter the release pipeline. The publisher can update an existing release in place. Compare the downloaded archive and its checksum for the same target platform."
+        },
+        {
+          "type": "source",
+          "text": "CI",
+          "path": ".github/workflows/ci.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master, feat/**) · pull request."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "test",
+              "No prerequisite job",
+              "fmt / clippy / test (each OS)"
+            ]
+          ]
+        },
+        {
+          "type": "source",
+          "text": "Release",
+          "path": ".github/workflows/release.yml"
+        },
+        {
+          "type": "paragraph",
+          "text": "Triggered by push (branches master / tags v*) · workflow dispatch."
+        },
+        {
+          "type": "table",
+          "columns": [
+            "Job",
+            "Requires",
+            "Selected steps or reusable workflow"
+          ],
+          "rows": [
+            [
+              "build",
+              "No prerequisite job",
+              "Build .pkg installer / Build .msi installer / Checksum artifacts"
+            ],
+            [
+              "publish",
+              "build",
+              "Move rolling tag for same-version pushes / Build same-version changelog / Create or replace release assets"
+            ]
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Inspect a run"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Open Actions and match the branch and commit to the change you are checking.",
+            "Inspect the first failed job and its prerequisites. A skipped job may have a branch filter or a failed dependency.",
+            "For published artifacts, compare the revision and filename with the release or deployment record before distributing it."
+          ]
+        },
+        {
+          "type": "link",
+          "text": "View workflow runs",
+          "href": "https://github.com/PotenFYR-Studios/VigilFYR/actions"
+        },
+        {
+          "type": "link",
+          "text": "Browse release history",
+          "href": "https://github.com/PotenFYR-Studios/VigilFYR/releases"
+        }
+      ]
+    },
+    {
+      "slug": "walkthrough",
+      "title": "VigilFYR walkthrough",
+      "summary": "Illustrated CLI walkthrough of agent policy selection and local rule review.",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Setup choices"
+        },
+        {
+          "type": "paragraph",
+          "text": "The setup walkthrough describes the choices for a detected agent. Enforce applies the policy, audit records activity and off disables the integration."
+        },
+        {
+          "type": "image",
+          "src": "assets/preview.png",
+          "alt": "VigilFYR · Setup choices"
+        },
+        {
+          "type": "heading",
+          "text": "Rule review"
+        },
+        {
+          "type": "paragraph",
+          "text": "Review the rule list and source paths before opening the live event report. The illustration lists the commands in order."
+        },
+        {
+          "type": "image",
+          "src": "assets/detail.png",
+          "alt": "VigilFYR · Rule review"
+        }
+      ]
+    }
+  ],
+  "logo": "assets/logo.png"
+}
